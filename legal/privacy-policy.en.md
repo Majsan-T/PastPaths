@@ -1,6 +1,6 @@
 # Privacy Policy for PastPaths
 
-**Version 1.4 — effective from PastPaths 1.14.X**
+**Version 1.4 — effective from PastPaths 1.15.0**
 
 ## Summary
 
@@ -134,7 +134,7 @@ When a map is shown, the following is sent to the map service:
 
 - which map tiles are shown, that is, which geographic area you are looking at. If you show the map for a single place, the tile reveals roughly where the place is, but not what it is called or who it belongs to.
 - your IP address and standard browser information
-- the program's name and version, for example `PastPaths/1.14.1`. OpenStreetMap's terms require that the program can be identified.
+- the program's name and version, for example `PastPaths/1.15.0`. OpenStreetMap's terms require that the program can be identified.
 
 No names, search terms, or other data from your database are sent. The search box on the Map page only filters among your own places on the computer.
 
@@ -195,6 +195,8 @@ When you enter information about relatives — especially currently living relat
 PastPaths helps you by keeping all data local, which carries a lower risk than cloud services.
 
 When you share your research, PastPaths by default hides living people, their deceased descendants and partners, and private events — in reports, in the family tree PDF, in image printouts, and in the GEDCOM export. You can choose to show more. Text you have written yourself, for example a name in a note or an image caption, is not hidden. So read through a report or an export file before you share it.
+
+Uploaded images are saved as they are. An image from a phone or camera can therefore contain details about the camera and the location where it was taken. These are included when the image is part of a GEDCOM export or a backup.
 
 You need to:
 
@@ -267,4 +269,4 @@ For questions about GDPR in general, or if you need to file a complaint about th
 
 ---
 
-*Last updated: 2026-12-25*
+*Last updated: 2026-12-26*
