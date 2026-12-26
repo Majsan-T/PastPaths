@@ -1,16 +1,16 @@
 # Privacy Policy for PastPaths
 
-**Version 1.1 — effective from PastPaths 1.9.0**
+**Version 1.4 — effective from PastPaths 1.14.X**
 
 ## Summary
 
-**PastPaths stores all your genealogical research locally on your own computer. Nothing is sent to me or anyone else without you choosing to do so yourself. The program only uses the network when you yourself open the Map page, open the Place Library page or import from it, or import from WordPress (see section 3).**
+**PastPaths stores all your genealogical research locally on your own computer. Nothing is sent to me or anyone else without you choosing to do so yourself. The program's own features only use the network when you control it yourself: when a map is shown, when you use the libraries, when you import from WordPress, and when you open a link. Map images can be turned off. The window is built on Microsoft's WebView2, which can contact Microsoft on its own (see section 3).**
 
 This document explains in detail what that means.
 
 ## 1. Who is responsible for the data?
 
-PastPaths is a local program — it runs on your computer, saves all data on your computer and never sends your genealogical data to me. The only thing the program fetches from a server operated by me is the Place Library packages (see section 3.5).
+PastPaths is a local program — it runs on your computer, saves all data on your computer and never sends your genealogical data to me. The only thing the program fetches from a server operated by me is the packages in the Place Library and the Link Library (see section 3.5).
 
 This means that **you** are the data controller for the genealogical data you enter into the program, not me as its developer. I never handle your genealogical data and cannot access it.
 
@@ -31,6 +31,7 @@ PastPaths can store:
 - Source citations
 - Blog posts and stories
 - Settings for the program
+- Your own details as submitter, if you fill them in (name, address, email, phone, and website)
 
 ### 2.2 Where the data is stored
 
@@ -44,7 +45,7 @@ The folder contains:
 
 - `pastpaths.db` — an SQLite database with all your genealogical data (people, events, places, relationships, sources, blog posts, etc.). Next to it, the files `pastpaths.db-wal` and `pastpaths.db-shm` may exist. They belong to the database.
 - `uploads\` — your uploaded photos and documents in their original format. The subfolder `imports` may contain copies of files you have imported.
-- `webview_data\` — the program's own settings (for example the selected language) and a cache where map images, among other things, may be stored.
+- `webview_data\` — the program's own settings (for example the selected language and where the map last was) and a cache where map images, among other things, may be stored.
 - `logs\` — the program's log files (see section 2.4).
 - `_internal\` and other program files from the installation.
 
@@ -61,8 +62,10 @@ Some features save files elsewhere on your computer. They remain until you delet
 - **Backups** that you create on the Import/Export page are saved as ZIP files in `Documents\PastPaths\Backups`. They contain the database and your uploaded files.
 - **GEDCOM exports** are saved in `Documents\PastPaths\GEDCOM`.
 - **PDF reports** and the family tree PDF are saved in `Documents\PastPaths\Reports`. Reports from earlier versions remain in `Documents\PastPaths\Rapporter`.
-- **When you restore a backup**, a copy of the current database is first saved in `Documents\PastPaths-Backups\pre-restore`.
-- **The installer's backups** are only created when you upgrade PastPaths, and only if you have chosen to. The backup of the database and uploaded files is selected by default. A full copy of the entire program folder is only made if you select it. You choose the folder yourself. The suggestion is `Documents\PastPaths-Backups`. A new folder with the date and time is created each time. Old copies are never removed automatically.
+- **When you restore a backup**, a copy of the current database is first saved in `Documents\PastPaths\Backups\pre-restore`.
+- **When a new version upgrades the database**, a copy of the database is first saved in `Documents\PastPaths\Backups\pre-migration`. This happens the first time the program starts after the update, and only when the database needs to be upgraded.
+- **The installer's backups** are only created when you upgrade PastPaths, and only if you have chosen to. The backup of the database and uploaded files is selected by default. A full copy of the entire program folder is only made if you select it. You choose the folder yourself. The suggestion is `Documents\PastPaths\Backups\installer`. A new folder with the date and time is created each time. Old copies are never removed automatically.
+- **From older versions**, the installer's copies and copies made before a restore may remain in `Documents\PastPaths-Backups`.
 
 The Documents folder is the one Windows specifies. If Windows has moved it to OneDrive, the files are saved there and synced to OneDrive.
 
@@ -97,11 +100,11 @@ The program files are always removed. Files that PastPaths has saved outside the
 
 ## 3. The data does not leave your computer — exceptions
 
-PastPaths does not communicate with external servers for normal use.
+PastPaths never sends data from your database on its own. The coordinates in section 3.6 are only sent when you click a link yourself.
 
 **Note:** Importing GEDCOM files from programs such as Ancestry, MyHeritage, TNG (The Next Generation), and Disgen happens entirely locally. You export a GEDCOM file yourself from the other program and select that file in PastPaths — the program never contacts these services directly.
 
-The only situations where the program uses the network are:
+The situations where the program uses the network are:
 
 ### 3.1 You import from WordPress
 
@@ -109,30 +112,62 @@ If you import a WordPress export, PastPaths downloads the images from your WordP
 
 ### 3.2 You export and share manually
 
-If you yourself export GEDCOM, create PDF reports, or share images, that is your own active action. PastPaths never sends anything automatically.
+If you yourself export GEDCOM, create PDF reports, or share images, that is your own active action. PastPaths never sends anything automatically. Your details as submitter are only included in a GEDCOM file or on a printout when you choose so.
 
 ### 3.3 Software updates
 
 PastPaths does not automatically check for new versions of the program and does not send any version information anywhere. You need to visit [pastpaths.se](https://pastpaths.se) yourself to see if a newer version is available and, if so, download it.
 
-The Place Library shows whether newer versions of the place packages are available, but only when you yourself open the Place Library page (see section 3.5).
+The Place Library shows whether newer versions of the place packages are available, but only when you open the library yourself (see section 3.5).
 
 ### 3.4 Map feature
 
-If you open the **Map** page, the program fetches map images (so-called *tiles*) from OpenStreetMap's public server (`tile.openstreetmap.org`). The traffic occurs between your computer and OpenStreetMap — not via me. What is sent is the coordinates of the map tile being displayed (i.e., which geographic area you are looking at), your IP address, and standard browser information. No data from your database — neither names, coordinates, nor search terms — is sent onward. The search box on the Map page only filters among already-loaded local places.
+You choose where the map images are fetched from under **Administration → Settings → Map images**:
 
-PastPaths contains **no geocoding functionality**. Coordinates for places are entered manually or imported from GEDCOM — no calls are made to look up addresses against external services. If you never open the Map page, no requests are sent to OpenStreetMap. Processing at OpenStreetMap is governed by their own [privacy policy](https://wiki.openstreetmap.org/wiki/Privacy_Policy).
+- **Off** — no map images are fetched and no map service is contacted.
+- **OpenStreetMap** (default) — the map images are fetched from `tile.openstreetmap.org`. Processing is governed by the OpenStreetMap Foundation's [privacy policy](https://osmfoundation.org/wiki/Privacy_Policy).
+- **OpenTopoMap** — the map images are fetched from `a.tile.opentopomap.org`, `b.tile.opentopomap.org`, and `c.tile.opentopomap.org`. The service is described at [opentopomap.org](https://opentopomap.org/about).
 
-### 3.5 The Place Library
+The choice applies to the **Map** page and to the small map shown for a place with coordinates, on the place's page and in its detail dialog. The traffic occurs between your computer and the map service — not via me.
 
-The Place Library contains ready-made packages of places, for example the counties of Sweden, that you can import. The packages are hosted on pastpaths.se.
+When a map is shown, the following is sent to the map service:
 
-- When you open the **Place Library** page, the program fetches a list of available packages from pastpaths.se.
+- which map tiles are shown, that is, which geographic area you are looking at. If you show the map for a single place, the tile reveals roughly where the place is, but not what it is called or who it belongs to.
+- your IP address and standard browser information
+- the program's name and version, for example `PastPaths/1.14.1`. OpenStreetMap's terms require that the program can be identified.
+
+No names, search terms, or other data from your database are sent. The search box on the Map page only filters among your own places on the computer.
+
+Map images that have already been shown may remain in the cache in the `webview_data` folder, even after you have chosen Off.
+
+PastPaths contains **no geocoding functionality**. You enter coordinates yourself, by typing them or clicking the map, or they come from an import. No calls are made to look up addresses with external services.
+
+### 3.5 The Place Library and the Link Library
+
+The libraries contain ready-made packages that you can import: places, for example the counties of Sweden, and links to archives and databases, among other things. The packages are hosted on pastpaths.se.
+
+- When you open the **Place Library** or the **Link Library**, the program fetches a list of available packages from pastpaths.se.
 - When you import a package, the list is fetched again, followed by the package file itself.
 
-What is sent is your IP address, which file is being fetched, and the program's name (`PastPaths-PlaceLibrary/1`). No data from your database is sent. The program does not contact pastpaths.se when it starts. If you never open the Place Library page, no requests are sent.
+What is sent is your IP address, which file is being fetched, and the program's name (`PastPaths-PlaceLibrary/1`, for both libraries). No data from your database is sent. The program does not contact pastpaths.se when it starts. If you never open the libraries, no requests are sent.
+
+The websites in the link packages are not contacted when you import them. That only happens when you click a link.
 
 Like all web servers, the web server for pastpaths.se records technical details about the requests in server logs. This is described on the [website privacy page](https://pastpaths.se/en/website-privacy/).
+
+### 3.6 Links to websites and Google Maps
+
+When you click a link, it opens in your regular web browser. The website's and the browser's own terms then apply.
+
+The **Open in Google Maps** link on a place contains the place's coordinates. They are sent to Google when you click, not before. The place's name is not sent. Processing is governed by Google's [privacy policy](https://policies.google.com/privacy).
+
+### 3.7 The program window (Microsoft WebView2)
+
+PastPaths is shown in a window built on Microsoft Edge WebView2. It is Microsoft's software and is installed in Windows. It can contact Microsoft on its own, for example when PastPaths starts, for updates and technical diagnostics. PastPaths cannot turn all of this off. Processing is governed by Microsoft's [privacy statement](https://privacy.microsoft.com/privacystatement).
+
+- PastPaths has turned off SmartScreen in its window. SmartScreen otherwise sends addresses to Microsoft to check whether they are dangerous.
+- PastPaths gives Microsoft no data from your database.
+- The window only shows PastPaths' own pages from your computer.
 
 ## 4. Telemetry, statistics, and analytics
 
@@ -151,7 +186,7 @@ PastPaths does not integrate with:
 - Tracking services
 - External cloud services (beyond what you actively choose yourself)
 
-> *Exception: the map feature contacts OpenStreetMap and the Place Library fetches packages from pastpaths.se, see sections 3.4 and 3.5.*
+> *Exceptions: the map feature contacts the map service you have chosen, the libraries fetch packages from pastpaths.se, and the program window can contact Microsoft, see sections 3.4, 3.5, and 3.7.*
 
 ## 6. Your responsibility for other people's data
 
@@ -159,7 +194,7 @@ When you enter information about relatives — especially currently living relat
 
 PastPaths helps you by keeping all data local, which carries a lower risk than cloud services.
 
-PastPaths does not hide information about living people in reports or in the GEDCOM export. Keep this in mind before you share a report or an export file.
+When you share your research, PastPaths by default hides living people, their deceased descendants and partners, and private events — in reports, in the family tree PDF, in image printouts, and in the GEDCOM export. You can choose to show more. Text you have written yourself, for example a name in a note or an image caption, is not hidden. So read through a report or an export file before you share it.
 
 You need to:
 
@@ -202,7 +237,7 @@ Since the data is stored locally, it disappears if your computer breaks and you 
 PastPaths helps you in two ways:
 
 - On the Import/Export page, you can create a backup of the database and your uploaded files at any time.
-- When you upgrade PastPaths, the installer offers to make a backup before the new version is installed.
+- When you upgrade PastPaths, the installer offers to make a backup before the new version is installed. If the new version needs to upgrade the database, PastPaths also makes a copy of the database before that happens.
 
 The backups are saved on your computer (see section 2.2). Consider also keeping a copy on another device, for example an external hard drive.
 
@@ -215,7 +250,7 @@ If I as the developer disappear one day — the data is still yours. It resides 
 - An SQLite database (an open, documented format that can be read by many programs)
 - A folder with your photos and documents (in their original format)
 
-You can export to GEDCOM and import into other genealogy programs. Photos and documents are not currently included in the GEDCOM export, but they are available in their original format in the `uploads` folder. You are never "locked in" to PastPaths.
+You can export to GEDCOM and import into other genealogy programs. You can choose to include photos and documents in the export. They are then placed in the `media` folder in the ZIP file. They are also always available in their original format in the `uploads` folder. You are never "locked in" to PastPaths.
 
 ## 12. Changes to this policy
 
@@ -232,4 +267,4 @@ For questions about GDPR in general, or if you need to file a complaint about th
 
 ---
 
-*Last updated: 2026-10-10*
+*Last updated: 2026-12-25*
