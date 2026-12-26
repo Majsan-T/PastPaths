@@ -1,16 +1,16 @@
 # Integritetspolicy för PastPaths
 
-**Version 1.1 — gäller från PastPaths 1.9.0**
+**Version 1.4 — gäller från PastPaths 1.15.0**
 
 ## Sammanfattning
 
-**PastPaths sparar all din släktforskning lokalt på din egen dator. Inget skickas till mig eller någon annan utan att du själv väljer det. Programmet använder bara nätverket när du själv öppnar kartsidan, öppnar sidan Platsbibliotek eller importerar därifrån, eller importerar från WordPress (se avsnitt 3).**
+**PastPaths sparar all din släktforskning lokalt på din egen dator. Inget skickas till mig eller någon annan utan att du själv väljer det. Programmets egna funktioner använder bara nätverket när du själv styr det: när en karta visas, när du använder biblioteken, när du importerar från WordPress och när du öppnar en länk. Kartbilderna går att stänga av. Fönstret bygger på Microsofts WebView2. Den kan kontakta Microsoft på egen hand (se avsnitt 3).**
 
 Det här dokumentet förklarar i detalj vad det betyder.
 
 ## 1. Vem ansvarar för datan?
 
-PastPaths är ett lokalt program — det körs på din dator, sparar all data på din dator och skickar aldrig din släktdata till mig. Det enda programmet hämtar från en server som drivs av mig är Platsbibliotekets paket (se avsnitt 3.5).
+PastPaths är ett lokalt program — det körs på din dator, sparar all data på din dator och skickar aldrig din släktdata till mig. Det enda programmet hämtar från en server som drivs av mig är paketen i Platsbiblioteket och Länkbiblioteket (se avsnitt 3.5).
 
 Det innebär att **du själv** är personuppgiftsansvarig för den släktdata du matar in i programmet, inte jag som utvecklat det. Jag hanterar aldrig din släktdata och kan inte komma åt den.
 
@@ -31,6 +31,7 @@ PastPaths kan spara:
 - Källhänvisningar
 - Blogginlägg och berättelser
 - Inställningar för programmet
+- Dina egna uppgifter som uppgiftslämnare, om du fyller i dem (namn, adress, e-post, telefon och webbplats)
 
 ### 2.2 Var sparas datan
 
@@ -44,7 +45,7 @@ I mappen finns:
 
 - `pastpaths.db` — SQLite-databas med all din släktdata (personer, händelser, platser, relationer, källor, blogginlägg m.m.). Bredvid den kan filerna `pastpaths.db-wal` och `pastpaths.db-shm` finnas. De hör till databasen.
 - `uploads\` — dina uppladdade foton och dokument i originalformat. I undermappen `imports` kan det ligga kopior av filer som du har importerat.
-- `webview_data\` — programmets egna inställningar (till exempel valt språk) och en cache där bland annat kartbilder kan sparas.
+- `webview_data\` — programmets egna inställningar (till exempel valt språk och var kartan stod senast) och en cache där bland annat kartbilder kan sparas.
 - `logs\` — programmets loggfiler (se avsnitt 2.4).
 - `_internal\` och övriga programfiler från installationen.
 
@@ -61,8 +62,10 @@ Några funktioner sparar filer på andra ställen på din dator. De ligger kvar 
 - **Säkerhetskopior** som du skapar på sidan Import/Export sparas som ZIP-filer i `Dokument\PastPaths\Backups`. De innehåller databasen och dina uppladdade filer.
 - **GEDCOM-export** sparas i `Dokument\PastPaths\GEDCOM`.
 - **PDF-rapporter** och släktträdets PDF sparas i `Dokument\PastPaths\Reports`. Rapporter från äldre versioner ligger kvar i `Dokument\PastPaths\Rapporter`.
-- **När du återställer en säkerhetskopia** sparas först en kopia av den nuvarande databasen i `Dokument\PastPaths-Backups\pre-restore`.
-- **Installationsprogrammets säkerhetskopior** skapas bara när du uppgraderar PastPaths och bara om du har valt det. Säkerhetskopian av databas och uppladdade filer är förvald. En fullständig kopia av hela programmappen görs bara om du kryssar i den. Du väljer själv mapp. Förslaget är `Dokument\PastPaths-Backups`. Varje gång skapas en ny mapp med datum och tid. Gamla kopior rensas aldrig automatiskt.
+- **När du återställer en säkerhetskopia** sparas först en kopia av den nuvarande databasen i `Dokument\PastPaths\Backups\pre-restore`.
+- **När en ny version uppgraderar databasen** sparas först en kopia av databasen i `Dokument\PastPaths\Backups\pre-migration`. Det sker vid första starten efter uppdateringen, bara när databasen behöver uppgraderas.
+- **Installationsprogrammets säkerhetskopior** skapas bara när du uppgraderar PastPaths och bara om du har valt det. Säkerhetskopian av databas och uppladdade filer är förvald. En fullständig kopia av hela programmappen görs bara om du kryssar i den. Du väljer själv mapp. Förslaget är `Dokument\PastPaths\Backups\installer`. Varje gång skapas en ny mapp med datum och tid. Gamla kopior rensas aldrig automatiskt.
+- **Från äldre versioner** kan installationsprogrammets kopior och kopior före en återställning ligga kvar i `Dokument\PastPaths-Backups`.
 
 Mappen Dokument är den som Windows anger. Har Windows flyttat den till OneDrive sparas filerna där och synkas då till OneDrive.
 
@@ -97,11 +100,11 @@ Programfilerna tas alltid bort. Filer som PastPaths har sparat utanför programm
 
 ## 3. Datan lämnar inte din dator — undantag
 
-PastPaths kommunicerar inte med externa servrar för normal användning.
+PastPaths skickar aldrig uppgifter ur din databas på egen hand. Koordinaterna i avsnitt 3.6 skickas bara när du själv klickar på en länk.
 
 **Att notera:** Import av GEDCOM-filer från program som Ancestry, MyHeritage, TNG (The Next Generation) och Disgen sker helt lokalt. Du exporterar själv en GEDCOM-fil från det andra programmet och väljer den filen i PastPaths — programmet kontaktar aldrig dessa tjänster direkt.
 
-De enda situationerna där programmet använder nätverket är:
+Situationerna där programmet använder nätverket är:
 
 ### 3.1 Du importerar från WordPress
 
@@ -109,30 +112,62 @@ Om du importerar en WordPress-export laddar PastPaths ner bilderna från din Wor
 
 ### 3.2 Du exporterar och delar manuellt
 
-Om du själv exporterar GEDCOM, skapar PDF-rapporter eller delar bilder så är det din aktiva handling. PastPaths skickar aldrig något automatiskt.
+Om du själv exporterar GEDCOM, skapar PDF-rapporter eller delar bilder så är det din aktiva handling. PastPaths skickar aldrig något automatiskt. Dina uppgifter som uppgiftslämnare följer bara med i en GEDCOM-fil eller på en utskrift när du väljer det.
 
 ### 3.3 Programuppdatering
 
 PastPaths kontrollerar inte automatiskt om det finns nya versioner av programmet och skickar ingen versionsinformation någonstans. Du behöver själv besöka [pastpaths.se](https://pastpaths.se) för att se om en nyare version finns tillgänglig och i så fall ladda hem den.
 
-Platsbiblioteket visar om det finns nyare versioner av platspaketen, men bara när du själv öppnar sidan Platsbibliotek (se avsnitt 3.5).
+Platsbiblioteket visar om det finns nyare versioner av platspaketen. Det händer bara när du själv öppnar biblioteket (se avsnitt 3.5).
 
 ### 3.4 Kartfunktion
 
-Om du öppnar sidan **Karta** hämtar programmet kartbilder (s.k. *tiles*) från OpenStreetMaps publika server (`tile.openstreetmap.org`). Trafiken sker mellan din dator och OpenStreetMap — inte via mig. Det som skickas är koordinaterna för den kartruta som visas (alltså vilket geografiskt område du tittar på), din IP-adress och standardiserad webbläsarinformation. Inga uppgifter ur din databas — varken namn, koordinater eller söktermer — skickas vidare. Sökrutan på kartsidan filtrerar enbart bland redan inlästa lokala platser.
+Du väljer själv varifrån kartbilderna hämtas under **Administrera → Inställningar → Kartbilder**:
 
-PastPaths innehåller **ingen geokodningsfunktion**. Koordinater till platser anges manuellt eller importeras från GEDCOM — inga anrop görs för att slå upp adresser mot externa tjänster. Om du aldrig öppnar kartsidan skickas inga anrop till OpenStreetMap. Behandlingen hos OpenStreetMap regleras av deras egen [integritetspolicy](https://wiki.openstreetmap.org/wiki/Privacy_Policy).
+- **Av** — inga kartbilder hämtas och ingen karttjänst kontaktas.
+- **OpenStreetMap** (förvalt) — kartbilderna hämtas från `tile.openstreetmap.org`. Behandlingen regleras av OpenStreetMap Foundations [integritetspolicy](https://osmfoundation.org/wiki/Privacy_Policy).
+- **OpenTopoMap** — kartbilderna hämtas från `a.tile.opentopomap.org`, `b.tile.opentopomap.org` och `c.tile.opentopomap.org`. Tjänsten beskrivs på [opentopomap.org](https://opentopomap.org/about).
 
-### 3.5 Platsbiblioteket
+Valet gäller sidan **Karta** och den lilla kartan som visas för en plats med koordinater, på platsens sida och i dess detaljdialog. Trafiken sker mellan din dator och karttjänsten — inte via mig.
 
-Platsbiblioteket innehåller färdiga paket med platser, till exempel Sveriges län, som du kan importera. Paketen ligger på pastpaths.se.
+När en karta visas skickas det här till karttjänsten:
 
-- När du öppnar sidan **Platsbibliotek** hämtar programmet en förteckning över tillgängliga paket från pastpaths.se.
+- vilka kartrutor (s.k. *tiles*) som visas, alltså vilket geografiskt område du tittar på. Visar du kartan för en enskild plats avslöjar kartrutan ungefär var platsen ligger. Den visar inte vad platsen heter eller vem den hör till.
+- din IP-adress och standardiserad webbläsarinformation
+- programmets namn och version, till exempel `PastPaths/1.15.0`. OpenStreetMaps villkor kräver att programmet går att känna igen.
+
+Inga namn, söktermer eller andra uppgifter ur din databas skickas. Sökrutan på kartsidan filtrerar bara bland dina egna platser på datorn.
+
+Kartbilder som redan har visats kan finnas kvar i cachen i mappen `webview_data`, även efter att du har valt Av.
+
+PastPaths innehåller **ingen geokodningsfunktion**. Koordinater anger du själv, genom att skriva dem eller klicka på kartan, eller så kommer de från en import. Inga anrop görs för att slå upp adresser hos externa tjänster.
+
+### 3.5 Platsbiblioteket och Länkbiblioteket
+
+Biblioteken innehåller färdiga paket som du kan importera: platser (till exempel Sveriges län) och länkar till bland annat arkiv och databaser. Paketen ligger på pastpaths.se.
+
+- När du öppnar **Platsbibliotek** eller **Länkbibliotek** hämtar programmet en förteckning över tillgängliga paket från pastpaths.se.
 - När du importerar ett paket hämtas förteckningen på nytt och därefter själva paketfilen.
 
-Det som skickas är din IP-adress, vilken fil som hämtas och programmets namn (`PastPaths-PlaceLibrary/1`). Inga uppgifter ur din databas skickas. Programmet kontaktar inte pastpaths.se när det startar. Om du aldrig öppnar sidan Platsbibliotek skickas inga anrop.
+Det som skickas är din IP-adress, vilken fil som hämtas och programmets namn (`PastPaths-PlaceLibrary/1`, för båda biblioteken). Inga uppgifter ur din databas skickas. Programmet kontaktar inte pastpaths.se när det startar. Om du aldrig öppnar biblioteken skickas inga anrop.
+
+Webbplatserna i länkpaketen kontaktas inte när du importerar dem. Det sker först när du klickar på en länk.
 
 Webbservern för pastpaths.se sparar, som alla webbservrar, tekniska uppgifter om anropen i serverloggar. Hur det går till beskrivs på [webbplatsens integritetssida](https://pastpaths.se/website-privacy/).
+
+### 3.6 Länkar till webbplatser och Google Maps
+
+När du klickar på en länk öppnas den i din vanliga webbläsare. Då gäller webbplatsens och webbläsarens egna villkor.
+
+Länken **Öppna i Google Maps** på en plats innehåller platsens koordinater. De skickas till Google när du klickar, inte tidigare. Platsens namn skickas inte. Behandlingen regleras av Googles [integritetspolicy](https://policies.google.com/privacy).
+
+### 3.7 Programfönstret (Microsoft WebView2)
+
+PastPaths visas i ett fönster som bygger på Microsoft Edge WebView2. Det är Microsofts programvara och den är installerad i Windows. Den kan kontakta Microsoft på egen hand, till exempel när PastPaths startar, för uppdateringar och teknisk diagnostik. PastPaths kan inte stänga av allt detta. Behandlingen regleras av Microsofts [sekretesspolicy](https://privacy.microsoft.com/privacystatement).
+
+- PastPaths har stängt av SmartScreen i sitt fönster. SmartScreen skickar annars adresser till Microsoft för att kontrollera om de är farliga.
+- PastPaths lämnar inga uppgifter ur din databas till Microsoft.
+- Fönstret visar bara PastPaths egna sidor från din dator.
 
 ## 4. Telemetri, statistik och analys
 
@@ -151,7 +186,7 @@ PastPaths integrerar inte med:
 - Spårningstjänster
 - Externa molntjänster (utöver vad du själv aktivt väljer)
 
-> *Undantag: kartfunktionen kontaktar OpenStreetMap och Platsbiblioteket hämtar paket från pastpaths.se, se avsnitt 3.4 och 3.5.*
+> *Undantag: kartfunktionen kontaktar karttjänsten du har valt, biblioteken hämtar paket från pastpaths.se och programfönstret kan kontakta Microsoft, se avsnitt 3.4, 3.5 och 3.7.*
 
 ## 6. Ditt ansvar för andra personers data
 
@@ -159,7 +194,9 @@ När du lägger in uppgifter om släktingar — särskilt nu levande släktingar
 
 PastPaths hjälper dig genom att hålla all data lokalt, vilket ger lägre risk än molntjänster.
 
-PastPaths döljer inte uppgifter om levande personer i rapporter eller i GEDCOM-exporten. Tänk på det innan du delar en rapport eller en exportfil.
+När du delar din forskning döljer PastPaths som förval levande personer, deras avlidna ättlingar och partner samt privata händelser — i rapporter, i släktträdets PDF, i bildutskrifter och i GEDCOM-exporten. Du kan välja att visa mer. Text du själv skrivit, till exempel ett namn i en anteckning eller en bildtext, döljs inte. Läs därför igenom en rapport eller en exportfil innan du delar den.
+
+Uppladdade bilder sparas som de är. En bild från en mobil eller kamera kan därför innehålla uppgifter om kameran och platsen där den togs. De följer med när bilden ingår i en GEDCOM-export eller en säkerhetskopia.
 
 Du behöver själv:
 
@@ -202,7 +239,7 @@ Eftersom datan ligger lokalt försvinner den om din dator går sönder och du in
 PastPaths hjälper dig på två sätt:
 
 - På sidan Import/Export kan du när som helst skapa en säkerhetskopia av databasen och dina uppladdade filer.
-- När du uppgraderar PastPaths erbjuder installationsprogrammet att göra en säkerhetskopia innan den nya versionen installeras.
+- När du uppgraderar PastPaths erbjuder installationsprogrammet att göra en säkerhetskopia innan den nya versionen installeras. Behöver den nya versionen uppgradera databasen tar PastPaths dessutom en kopia av databasen innan det sker.
 
 Säkerhetskopiorna sparas på din dator (se avsnitt 2.2). Spara gärna en kopia även på en annan enhet, till exempel en extern hårddisk.
 
@@ -215,7 +252,7 @@ Om jag som utvecklare en dag försvinner — datan är fortfarande din. Den ligg
 - En SQLite-databas (öppet, dokumenterat format som kan läsas av många program)
 - En mapp med dina foton och dokument (i originalformat)
 
-Du kan exportera till GEDCOM och läsa in i andra släktforskningsprogram. Bilderna och dokumenten följer i dag inte med i GEDCOM-exporten, men de finns i mappen `uploads` i originalformat. Du blir aldrig "fast" i PastPaths.
+Du kan exportera till GEDCOM och läsa in i andra släktforskningsprogram. Du kan välja att bilderna och dokumenten följer med i exporten. De hamnar då i mappen `media` i ZIP-filen. De finns också alltid i mappen `uploads` i originalformat. Du blir aldrig "fast" i PastPaths.
 
 ## 12. Ändringar av denna policy
 
@@ -232,4 +269,4 @@ För frågor om GDPR generellt, eller om du behöver klaga på behandling av din
 
 ---
 
-*Senast uppdaterad: 2026-10-10*
+*Senast uppdaterad: 2026-12-26*
